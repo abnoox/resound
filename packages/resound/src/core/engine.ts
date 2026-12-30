@@ -2,7 +2,7 @@ import { clamp } from "./layer.js";
 import { createBus, getNoise, type Bus } from "./output.js";
 import { resolveCue, type Resolved } from "./registry.js";
 import { renderCue, type Rendered } from "./render.js";
-import type { Cue, CueName, Handle, PlayOptions } from "./types.js";
+import type { Cue, CueName, Handle, PlayOptions, PreferenceOptions } from "./types.js";
 
 const LEAD = 0.004;
 const MAX_VOICES = 32;
@@ -11,6 +11,8 @@ const STEAL_FADE = 0.02;
 const CLEANUP_PADDING = 0.25;
 const RESUME_TIMEOUT = 300;
 const IDLE_MIN = 1500;
+const STORAGE_ENABLED_KEY = "resound:enabled";
+const STORAGE_VOLUME_KEY = "resound:volume";
 
 interface Voice {
   key: unknown;
@@ -19,10 +21,32 @@ interface Voice {
   timer?: ReturnType<typeof setTimeout>;
 }
 
+function readStorage(key: string): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key: string, value: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {}
+}
+
 let context: AudioContext | null = null;
 let bus: Bus | null = null;
-let enabled = true;
-let volume = 1;
+let enabled = readStorage(STORAGE_ENABLED_KEY) !== "false";
+let volume = (() => {
+  const stored = readStorage(STORAGE_VOLUME_KEY);
+  if (stored === null) return 1;
+  const parsed = Number(stored);
+  return Number.isFinite(parsed) ? clamp(parsed, 0, 1) : 1;
+})();
+let respectReducedMotion = false;
 let armed = false;
 let blocked = false;
 let tailUntil = 0;
@@ -208,10 +232,35 @@ class VoiceHandle implements Handle {
 
 const silent: Handle = Object.freeze({ playing: false, release() {}, stop() {} });
 
+const RAPID_CUE = /(?:hover|tick|type|scroll)/i;
+
+function prefersReducedMotion(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
+  try {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch {
+    return false;
+  }
+}
+
+function applyReducedMotion(cue: CueName | Cue, options: PlayOptions): PlayOptions | null {
+  const active = options.respectReducedMotion ?? respectReducedMotion;
+  if (!active || !prefersReducedMotion()) return options;
+  const isRapid = typeof cue === "string" && RAPID_CUE.test(cue);
+  if (isRapid) return null;
+  return {
+    ...options,
+    emphasis: "subtle",
+    volume: (options.volume ?? 1) * 0.5,
+  };
+}
+
 function trigger(cue: CueName | Cue, options: PlayOptions, held: boolean): Handle {
   if (!enabled) return silent;
   const resolved = resolveCue(cue, options.theme);
   if (!resolved) return silent;
+  const effectiveOptions = applyReducedMotion(cue, options);
+  if (!effectiveOptions) return silent;
   const audio = getContext();
   if (!audio) return silent;
 
@@ -225,7 +274,7 @@ function trigger(cue: CueName | Cue, options: PlayOptions, held: boolean): Handl
   const handle = new VoiceHandle();
   const go = () => {
     if (handle.isCancelled || !enabled) return;
-    handle.attach(startVoice(audio, resolved, options, held));
+    handle.attach(startVoice(audio, resolved, effectiveOptions, held));
   };
   if (audio.state === "running") go();
   else void whenRunning(audio).then((running) => running && go());
@@ -246,8 +295,9 @@ export function stopAll(): void {
   for (const voice of [...active]) fadeVoice(voice, audio.currentTime, STEAL_FADE);
 }
 
-export function setEnabled(value: boolean): void {
+export function setEnabled(value: boolean, options?: PreferenceOptions): void {
   enabled = Boolean(value);
+  if (options?.persist) writeStorage(STORAGE_ENABLED_KEY, String(enabled));
   if (!enabled) stopAll();
 }
 
@@ -255,14 +305,23 @@ export function isEnabled(): boolean {
   return enabled;
 }
 
-export function setVolume(value: number): void {
+export function setVolume(value: number, options?: PreferenceOptions): void {
   if (!Number.isFinite(value)) return;
   volume = clamp(value, 0, 1);
+  if (options?.persist) writeStorage(STORAGE_VOLUME_KEY, String(volume));
   if (context && bus) bus.level.gain.setTargetAtTime(volume, context.currentTime, 0.02);
 }
 
 export function getVolume(): number {
   return volume;
+}
+
+export function setReducedMotion(value: boolean): void {
+  respectReducedMotion = Boolean(value);
+}
+
+export function isReducedMotion(): boolean {
+  return respectReducedMotion;
 }
 
 export async function unlock(): Promise<boolean> {

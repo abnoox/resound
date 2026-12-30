@@ -8,6 +8,7 @@ import { scifi } from "../themes/scifi.js";
 import { soft } from "../themes/soft.js";
 import { synth } from "../themes/synth.js";
 import { wood } from "../themes/wood.js";
+import { lumenThemes } from "../themes/lumen.js";
 import { isCue, isTheme } from "./cue.js";
 import type { Cue, CueName, Theme } from "./types.js";
 
@@ -22,6 +23,7 @@ const themes = new Map<string, Theme>([
   [soft.name, soft],
   [synth.name, synth],
   [wood.name, wood],
+  ...lumenThemes.map((theme) => [theme.name, theme] as const),
 ]);
 let current: Theme = glass;
 
