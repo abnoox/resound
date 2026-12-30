@@ -7,7 +7,9 @@ import {
   sounds,
   type SoundName,
 } from "@resound/resound";
-import { EXTRA_BY_NAME, EXTRA_CATEGORY_NAMES, EXTRA_SOUNDS } from "@/lib/sound-data/catalog";
+import { LUMEN_THEME_INFO } from "@resound/resound/themes";
+import { LUMEN_LABELS } from "@resound/resound";
+import { EXTRA_BY_NAME, EXTRA_CATEGORY_NAMES, EXTRA_SOUNDS } from "@resound/sound-data";
 
 export const RESOUND_CUES = [...cues];
 export const RESOUND_SOUNDS: readonly string[] = [...soundNames, ...EXTRA_SOUNDS.map((sound) => sound.name)];
@@ -41,10 +43,14 @@ const THEME_TEXT: Record<string, string> = {
   scifi: "Clean holographic pings, digital shimmer. FM, high and spacey.",
 };
 
+const LUMEN_THEME_TEXT: Record<string, { title: string; description: string }> = Object.fromEntries(
+  LUMEN_THEME_INFO.map((info) => [info.name, { title: info.title, description: info.description }]),
+);
+
 export const THEMES: ThemeInfo[] = RESOUND_THEMES.map((name) => ({
   name,
-  title: name.charAt(0).toUpperCase() + name.slice(1),
-  description: THEME_TEXT[name] ?? "A built-in Resound theme.",
+  title: LUMEN_THEME_TEXT[name]?.title ?? name.charAt(0).toUpperCase() + name.slice(1),
+  description: THEME_TEXT[name] ?? LUMEN_THEME_TEXT[name]?.description ?? "A built-in Resound theme.",
 }));
 
 const CATEGORY_BLURB: Record<string, string> = {
@@ -60,6 +66,7 @@ const CATEGORY_BLURB: Record<string, string> = {
   "Nature & soft": "A soft natural sound of water, air and leaves.",
   "Fintech & commerce": "A commerce sound for coins, cart actions, payments and checkout.",
   "Objects & foley": "A physical object sound for plugs, paper, glass, tools and everyday things.",
+  Lumen: "A Lumen interaction sound, adapted to Resound with the original material, click, filter and room.",
 };
 
 const LAYER_NAMES: Record<string, string> = {
@@ -68,6 +75,7 @@ const LAYER_NAMES: Record<string, string> = {
   noise: "noise",
   struck: "struck",
   kit: "kit",
+  lumen: "lumen",
 };
 
 export function isRecipeSound(name: string): boolean {
@@ -88,6 +96,8 @@ export function categorySlug(name: string): string {
 }
 
 export function soundLabel(name: string): string {
+  const lumen = LUMEN_LABELS[name];
+  if (lumen) return lumen;
   const extra = EXTRA_BY_NAME.get(name);
   if (extra) return extra.label;
   const spaced = name.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2");
@@ -118,7 +128,7 @@ export function soundInfo(name: string): SoundInfo {
       label: extra.label,
       category,
       categorySlug: categorySlug(category),
-      description: `${extra.description} This React Bits Sound Lab recipe works with all Resound themes and options.`,
+      description: `${extra.description} This recipe sound works with all Resound themes and options.`,
       layers: extra.layers,
       gain: extra.gain,
       room: extra.room,
@@ -238,7 +248,7 @@ Docs: /docs Quick start.`;
 
 export const PLAY_OPTIONS: { name: string; type: string; default: string; description: string }[] = [
   { name: "emphasis", type: '"subtle" | "normal" | "strong"', default: '"normal"', description: "Rearranges the cue. Subtle drops ornament layers and strong adds a layer only it plays." },
-  { name: "theme", type: "string | Theme", default: '"glass"', description: "The theme that decides material and space. Names: glass, wood, synth, minimal, soft, arcade, mechanical, organic, dreamy, scifi. Each theme colors every library sound with its own room, drive and echo." },
+  { name: "theme", type: "string | Theme", default: '"glass"', description: `The theme that decides material and space. ${RESOUND_THEMES.length} names are built in, including glass, wood, synth and all 42 lumen* themes. Each theme colors every library sound with its own room, drive and echo.` },
   { name: "pitch", type: "number", default: "0", description: "Semitones up or down. Changes the tune of every layer." },
   { name: "volume", type: "number", default: "1", description: "Volume from 0 to 1, applied on top of the master volume." },
   { name: "pan", type: "number", default: "0", description: "Stereo pan from -1 (left) to 1 (right)." },
