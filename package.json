@@ -16,10 +16,16 @@
   },
   "scripts": {
     "dev": "bun --filter resound-site dev",
+    "dev:npm": "npm --prefix apps run dev",
     "build": "bun --filter @resound/resound build && bun --filter resound-site build",
+    "build:npm": "npm --prefix packages/resound run build && npm --prefix apps run build",
     "start": "bun --filter resound-site start",
+    "start:npm": "npm --prefix apps run start",
     "test": "bun --filter @resound/resound test",
+    "test:npm": "npm --prefix packages/resound run test",
     "check:sounds": "bun scripts/check-sounds.ts",
-    "typecheck": "bun --filter '*' typecheck"
+    "check:sounds:npm": "npm --prefix packages/resound run test -- --root ../../scripts --config vitest.sounds.config.ts",
+    "typecheck": "bun --filter '*' typecheck",
+    "typecheck:npm": "npm --prefix packages/resound run typecheck && npm --prefix apps run typecheck"
   }
 }
