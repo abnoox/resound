@@ -1,9 +1,16 @@
-// Reusable check: all 400 sounds must have unique names and unique recipes.
+// Reusable check: all sounds must have unique names and unique recipes.
 // Run with: bun run check:sounds
 import { soundNames, sounds } from "../packages/resound/src/index.ts";
-import { EXTRA_SOUNDS } from "../apps/lib/sound-data/catalog.ts";
+import { LUMEN_SOUND_PRESETS } from "../packages/resound/src/sounds/lumen-data.ts";
+import { EXTRA_SOUNDS } from "../packages/sound-data/src/catalog.ts";
 
-const EXPECTED_TOTAL = 400;
+const EXPECTED_TOTAL = 444;
+const lumenSettings = new Map(
+  LUMEN_SOUND_PRESETS.map(({ id, settings }) => [
+    `lumen${id.charAt(0).toUpperCase()}${id.slice(1)}`,
+    JSON.stringify(settings),
+  ]),
+);
 const errors: string[] = [];
 
 // 1. All names across Resound and recipe sounds must be unique.
@@ -37,7 +44,7 @@ for (const name of soundNames) {
     errors.push(`Resound sound "${name}" has no cue definition`);
     continue;
   }
-  addSignature("resound", name, JSON.stringify(cue));
+  addSignature("resound", name, lumenSettings.get(name) ?? JSON.stringify(cue));
 }
 
 // 3. All 200 recipe sounds must have unique recipes.
