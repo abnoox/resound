@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { MainProviders } from "@/components/main-providers";
 import { Button } from "@/components/ui/button";
+import { buildSearchIndex } from "@/lib/search";
 
 export default function NotFound() {
   return (
-    <MainProviders>
+    <MainProviders searchIndex={buildSearchIndex()}>
       <main className="mx-auto flex min-h-[60vh] w-full max-w-2xl flex-col items-center justify-center px-4 py-20 text-center">
         <p className="font-mono text-sm text-muted-foreground">404</p>
         <h1 className="mt-3 text-3xl font-medium tracking-tight md:text-4xl">This page made no sound.</h1>
