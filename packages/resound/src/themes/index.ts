@@ -8,3 +8,10 @@ export { scifi } from "./scifi.js";
 export { soft } from "./soft.js";
 export { synth } from "./synth.js";
 export { wood } from "./wood.js";
+export {
+  lumenThemes,
+  LUMEN_THEME_BASE,
+  LUMEN_THEME_INFO,
+  type LumenThemeBase,
+  type LumenThemeInfo,
+} from "./lumen.js";
