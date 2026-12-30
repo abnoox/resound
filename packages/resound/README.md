@@ -2,7 +2,7 @@
 
 Layered interaction sounds for the web, synthesized live with Web Audio. No audio files, zero runtime dependencies.
 
-**[Docs and playground →](https://resound.ana.sh)**
+**[Docs and playground →](https://resound.ana.sh)** · **[GitHub →](https://github.com/1xcoder-1/resound)**
 
 Every cue is a stack of layers (tones, FM voices, filtered noise, struck modal objects), each with its own envelope, filter, modulation and pan. Cues can carry effects, themes carry a shared space, and all three are open: you can define your own layers, cues, effects and themes with the same API the built-ins use.
 
@@ -85,6 +85,8 @@ Unknown theme names fall back to the current theme and unknown cue names are ski
 | `organic`    | Wood, water, breath, stones. Natural materials, gentle flow.                |
 | `dreamy`     | Airy blooms and slow sparkle. Long reverb, shimmer, soft.                   |
 | `scifi`      | Clean holographic pings, digital shimmer. FM, high and spacey.              |
+
+42 more themes are adapted from an MIT-licensed interaction sound library. Their names start with `lumen` (`lumenHalo`, `lumenMarimba`, `lumenWood`, `lumenGlass`, …), so they never replace the ten base themes. The library also carries 44 interaction sounds as `lumen*` cues (`lumenTap`, `lumenToggle`, `lumenSuccess`, …). They work with `play`, themes, emphasis, pitch, markup, holding and offline rendering just like the other cues.
 
 ## Make your own
 
@@ -180,6 +182,69 @@ import { vSound, useSound } from "@resound/resound/vue";
 <button use:hold={"loading"}>Hold me</button>
 ```
 
+### Next.js
+
+`@resound/resound/react` starts with `"use client"`, so the hooks and `sound()` work in App Router client components and the Pages Router without extra setup. Call `useBind()` once in a client provider near your root; the other entry points are safe to import on the server, but play only in the browser.
+
+```tsx
+// app/providers.tsx
+"use client";
+import { useBind } from "@resound/resound/react";
+
+export function SoundProvider({ children }: { children: React.ReactNode }) {
+  useBind();
+  return <>{children}</>;
+}
+```
+
+### Astro
+
+Call `bindAstro()` from a script in your layout. It binds the page, binds again after every view transition (`astro:page-load`), does nothing during SSR, and returns a cleanup function. Use the React, Vue or Svelte adapters inside islands.
+
+```astro
+<script>
+  import { bindAstro } from "@resound/resound/astro";
+  bindAstro();
+</script>
+<button data-resound="open">Show details</button>
+```
+
+### Angular
+
+`ResoundDirective` is standalone: add it to a component's `imports` and bind a cue name, an options object or nothing for the element's default cue. `ResoundService` is provided in root. Playback never triggers change detection.
+
+```ts
+import { Component, inject } from "@angular/core";
+import { ResoundDirective, ResoundService } from "@resound/resound/angular";
+
+@Component({
+  selector: "app-save",
+  standalone: true,
+  imports: [ResoundDirective],
+  template: `
+    <button resound>Save</button>
+    <button [resound]="'success'" (click)="save()">Save</button>
+    <button [resound]="{ cue: 'open', emphasis: 'strong' }">Open</button>
+  `,
+})
+export class SaveComponent {
+  private readonly resound = inject(ResoundService);
+  save() {
+    this.resound.play("success", { emphasis: "strong" });
+  }
+}
+```
+
+Angular 17.1+ is the only requirement (`@angular/core` is an optional peer dependency).
+
+### TypeScript and pnpm monorepos
+
+Each entry point ships `.d.ts` files and the root exports `CueName`, `PlayOptions`, `Handle` and the rest of the public types. The package has no runtime dependencies, and React, Vue and Angular are optional peers, so in a pnpm workspace add it once to the app or shared UI package that owns your components:
+
+```sh
+pnpm add @resound/resound --filter web
+```
+
 ## Settings
 
 `setVolume(0–1)`, `setEnabled(boolean)`, `unlock()` (call it in the click that turns sound on), `stopAll()`. Nothing is persisted; your app owns the controls.
@@ -195,6 +260,8 @@ import { vSound, useSound } from "@resound/resound/vue";
 ## Credits
 
 Resound's structure follows [torph](https://github.com/lochie/torph): a small core, opt-in plugins at their own import paths, and thin framework adapters. Several sound-design ideas come from [Cuelume](https://github.com/danielwh2/cuelume) (MIT): the inharmonic mode ratios for struck bars, upper modes dying faster than the fundamental, the knock that drops into pitch, emphasis as arrangement rather than volume, and loudness-matched themes.
+
+The 44 `lumen*` sounds and 42 `lumen*` themes are adapted from an MIT-licensed interaction sound library.
 
 ## License
 

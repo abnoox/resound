@@ -10,18 +10,23 @@
     "synthesis",
     "fm",
     "react",
+    "nextjs",
     "vue",
-    "svelte"
+    "svelte",
+    "astro",
+    "angular",
+    "typescript",
+    "pnpm"
   ],
   "author": "Ana (https://x.com/anahoward)",
   "homepage": "https://resound.ana.sh",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/AnaArsonist/resound.git",
+    "url": "git+https://github.com/1xcoder-1/resound.git",
     "directory": "packages/resound"
   },
   "bugs": {
-    "url": "https://github.com/AnaArsonist/resound/issues"
+    "url": "https://github.com/1xcoder-1/resound/issues"
   },
   "license": "MIT",
   "type": "module",
@@ -44,6 +49,14 @@
     "./svelte": {
       "types": "./dist/svelte.d.ts",
       "import": "./dist/svelte.js"
+    },
+    "./astro": {
+      "types": "./dist/astro.d.ts",
+      "import": "./dist/astro.js"
+    },
+    "./angular": {
+      "types": "./dist/angular.d.ts",
+      "import": "./dist/angular.js"
     },
     "./layers": {
       "types": "./dist/layers.d.ts",
@@ -82,10 +95,14 @@
     "prepublishOnly": "tsc --noEmit && vitest run && tsup"
   },
   "peerDependencies": {
+    "@angular/core": ">=17.1",
     "react": ">=18",
     "vue": ">=3"
   },
   "peerDependenciesMeta": {
+    "@angular/core": {
+      "optional": true
+    },
     "react": {
       "optional": true
     },
@@ -94,9 +111,11 @@
     }
   },
   "devDependencies": {
+    "@angular/core": "^22.3.4",
     "@types/react": "^19.3.4",
     "happy-dom": "^21.0.4",
     "react": "^19.3.1",
+    "rxjs": "^7.8.2",
     "tsup": "^9.0.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2",

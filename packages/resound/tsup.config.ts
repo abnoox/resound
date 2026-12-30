@@ -6,7 +6,7 @@ const shared = {
   splitting: true,
   treeshake: true,
   target: "es2022",
-  external: ["react", "vue"],
+  external: ["react", "vue", "@angular/core"],
 } as const;
 
 export default defineConfig([
@@ -17,6 +17,8 @@ export default defineConfig([
       index: "src/index.ts",
       vue: "src/vue.ts",
       svelte: "src/svelte.ts",
+      astro: "src/astro.ts",
+      angular: "src/angular.ts",
       layers: "src/layers/index.ts",
       effects: "src/effects/index.ts",
       themes: "src/themes/index.ts",
@@ -38,6 +40,7 @@ export default defineConfig([
       "themes/soft": "src/themes/soft.ts",
       "themes/synth": "src/themes/synth.ts",
       "themes/wood": "src/themes/wood.ts",
+      "themes/lumen": "src/themes/lumen.ts",
     },
   },
   {

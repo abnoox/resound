@@ -12,7 +12,8 @@
     "skipLibCheck": true,
     "declaration": true,
     "noEmit": true,
-    "jsx": "react-jsx"
+    "jsx": "react-jsx",
+    "experimentalDecorators": true
   },
   "include": ["src", "test"]
 }

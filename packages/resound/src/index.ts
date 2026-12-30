@@ -20,10 +20,20 @@ export {
 	type EffectNodes,
 } from "./core/effect.js";
 export {
+	createPitchTracker,
+	panFor,
+	panForElement,
+	pitchFor,
+	type PitchTrackerOptions,
+	type RangeMapOptions,
+} from "./core/motion.js";
+export {
 	getVolume,
 	isEnabled,
+	isReducedMotion,
 	play,
 	setEnabled,
+	setReducedMotion,
 	setVolume,
 	start,
 	stopAll,
@@ -62,18 +72,20 @@ export type {
 	Modulation,
 	NoiseColor,
 	PlayOptions,
+	PreferenceOptions,
 	RenderContext,
 	Theme,
 	Variation,
 } from "./core/types.js";
 export { glass } from "./themes/glass.js";
+export { LUMEN_LABELS, lumenSoundNames, lumenSounds } from "./sounds/lumen.js";
 export {
 	soundCategories,
 	soundNames,
 	sounds,
 	type SoundCategory,
 	type SoundName,
-} from "./library.js";
+} from "./sounds/index.js";
 
 export const cues = [
 	"tap",
