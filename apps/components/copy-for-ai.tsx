@@ -13,7 +13,7 @@ interface CopyForAiProps {
 }
 
 /** Copies a ready-to-paste prompt for an AI coding agent. */
-export function CopyForAi({ prompt, label = "Copy for AI agent", variant = "outline", className }: CopyForAiProps) {
+export function CopyForAi({ prompt, label = "Copy prompt", variant = "outline", className }: CopyForAiProps) {
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -23,7 +23,13 @@ export function CopyForAi({ prompt, label = "Copy for AI agent", variant = "outl
   }
 
   return (
-    <Button type="button" variant={variant} size="sm" onClick={copy} className={cn("rounded-full", className)}>
+    <Button
+      type="button"
+      variant={variant}
+      size="sm"
+      onClick={copy}
+      className={cn("h-9 gap-1.5 rounded-full px-3.5 text-[13px]", className)}
+    >
       {copied ? <Check className="size-4 text-emerald-600" /> : <Sparkles className="size-4" />}
       {copied ? "Copied prompt" : label}
     </Button>

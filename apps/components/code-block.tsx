@@ -2,6 +2,7 @@
 
 import { Copy01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { FileCode2 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 import { codeToHtml } from "shiki";
@@ -11,6 +12,8 @@ import { cn } from "@/lib/utils";
 interface CodeBlockProps {
   code: string;
   language?: string;
+  /** File name or path shown in the code card header. Falls back to the language. */
+  title?: string;
   hideCopy?: boolean;
   /**
    * Take the height of the code instead of the parent's.
@@ -35,9 +38,25 @@ interface CodeBlockProps {
   collapsedHeight?: number;
 }
 
+const LANGUAGE_LABELS: Record<string, string> = {
+  bash: "Terminal",
+  sh: "Terminal",
+  shell: "Terminal",
+  ts: "TypeScript",
+  tsx: "TSX",
+  js: "JavaScript",
+  jsx: "JSX",
+  html: "HTML",
+  vue: "Vue",
+  svelte: "Svelte",
+  astro: "Astro",
+  md: "Prompt",
+};
+
 export function CodeBlock({
   code,
   language = "tsx",
+  title,
   hideCopy = false,
   fit = false,
   collapsedHeight,
@@ -124,7 +143,7 @@ export function CodeBlock({
       onClick={handleCopy}
       aria-label={copied ? "Copied" : "Copy code"}
       title={copied ? "Copied" : "Copy"}
-      className="size-7 bg-muted/80 text-foreground/70 backdrop-blur hover:bg-foreground/10 hover:text-foreground"
+      className="size-8 shrink-0 text-muted-foreground hover:bg-background hover:text-foreground"
     >
       {copied ? (
         <HugeiconsIcon icon={Tick02Icon} size={14} strokeWidth={2} className="text-emerald-600" />
@@ -136,7 +155,20 @@ export function CodeBlock({
 
   // Before Shiki has answered, the same code in the same place, unpainted — so the
   // block never has a moment of being empty.
-  const box = fit ? "relative bg-muted" : "relative h-full bg-muted";
+  const box = fit
+    ? "relative overflow-hidden rounded-2xl border bg-card shadow-xs"
+    : "relative h-full overflow-hidden bg-muted";
+
+  // The card header names the file on the left and keeps copy off the first line.
+  const header = (
+    <div className="flex min-h-10 items-center justify-between gap-3 border-b bg-muted/50 pr-1.5 pl-4 py-1">
+      <span className="flex min-w-0 items-center gap-2 text-[13px] font-medium text-muted-foreground">
+        <FileCode2 className="size-3.5 shrink-0" aria-hidden="true" />
+        <span className="truncate">{title ?? LANGUAGE_LABELS[language] ?? language}</span>
+      </span>
+      {!hideCopy && copyButton}
+    </div>
+  );
   /*
    * `scrollbar-hide` is a utility this project already defines. The code still
    * scrolls; what goes is the bar drawn under it, which on a short snippet was a grey
@@ -203,9 +235,10 @@ export function CodeBlock({
   if (!mounted || !html) {
     return (
       <div className={box}>
+        {header}
         <pre
           ref={attachScroll}
-          className={cn(inner, "bg-transparent p-4 text-foreground", type)}
+          className={cn(inner, "bg-muted/30 p-4 text-foreground", type)}
           style={innerStyle}
         >
           <code>{code}</code>
@@ -217,18 +250,18 @@ export function CodeBlock({
 
   return (
     <div className={box}>
+      {header}
       <div
         ref={attachScroll}
         className={cn(
           inner,
           numbers,
           type,
-          "[&_pre]:!bg-transparent [&_pre]:p-4 [&_code]:!bg-transparent"
+          "bg-muted/30 [&_pre]:!bg-transparent [&_pre]:p-4 [&_code]:!bg-transparent"
         )}
         style={innerStyle}
         dangerouslySetInnerHTML={{ __html: html }}
       />
-      {!hideCopy && <div className="absolute top-2 right-2 z-10">{copyButton}</div>}
       {toggle}
     </div>
   );
