@@ -68,17 +68,20 @@ export function useBind(root?: Ref<Element | null | undefined>): void {
 }
 
 export function useTheme(theme: MaybeRef<string | Theme>): void {
-	const previous = getTheme().name;
 	watch(
 		() => unref(theme),
-		(value) => {
+		(value, _oldValue, onCleanup) => {
+			const previous = getTheme();
 			setTheme(value);
+			const applied = typeof value === "string" ? value : value.name;
+			onCleanup(() => {
+				if (applied === previous.name) return;
+				if (getTheme().name !== applied) return;
+				setTheme(previous);
+			});
 		},
 		{ immediate: true },
 	);
-	onBeforeUnmount(() => {
-		setTheme(previous);
-	});
 }
 
 export type { SoundParam, Theme };

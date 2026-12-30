@@ -16,7 +16,7 @@ export const DOC_GUIDES: DocGuide[] = [
   {
     slug: "installation",
     title: "Installation",
-    description: "Add @resound/resound to a React, Next.js, Vue, Svelte or plain web project.",
+    description: "Add @resound/resound to a React, Next.js, Vue, Svelte, Astro, Angular or plain web project.",
     group: "Start",
   },
   {
@@ -28,7 +28,7 @@ export const DOC_GUIDES: DocGuide[] = [
   {
     slug: "themes",
     title: "Themes",
-    description: "Ten built-in themes matched by loudness, and how to switch or make your own.",
+    description: "Built-in themes matched by loudness, and how to switch or make your own.",
     group: "Core",
   },
   {
@@ -46,7 +46,7 @@ export const DOC_GUIDES: DocGuide[] = [
   {
     slug: "frameworks",
     title: "Frameworks",
-    description: "React, Vue and Svelte adapters, plus the vanilla API.",
+    description: "React and Next.js, Vue, Svelte, Astro and Angular adapters, plus TypeScript and pnpm monorepo notes.",
     group: "Build",
   },
   {

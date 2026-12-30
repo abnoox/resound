@@ -23,6 +23,8 @@ The full API is in the [package README](packages/resound/README.md).
 
 ## Repository
 
+GitHub: [github.com/1xcoder-1/resound](https://github.com/1xcoder-1/resound)
+
 | Path | What it is |
 | --- | --- |
 | `packages/resound` | The library, published to npm as `@resound/resound`. |
@@ -43,6 +45,8 @@ bun run build       # library + website
 ## Credits
 
 Resound's structure follows [torph](https://github.com/lochie/torph): a small core, opt-in plugins at their own import paths, and thin framework adapters. Several sound-design ideas come from [Cuelume](https://github.com/danielwh2/cuelume) (MIT): the inharmonic mode ratios for struck bars, upper modes dying faster than the fundamental, the knock that drops into pitch, emphasis as arrangement rather than volume, and loudness-matched themes.
+
+The 44 `lumen*` sounds and 42 `lumen*` themes are adapted from an MIT-licensed interaction sound library.
 
 Made by [Ana](https://x.com/anahoward).
 

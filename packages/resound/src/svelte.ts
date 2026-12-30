@@ -1,6 +1,7 @@
-import { attach, type SoundParam } from "./core/bind.js";
+import { attach, bind, type SoundParam } from "./core/bind.js";
 import { play, start } from "./core/engine.js";
-import type { Cue, CueName, Handle, PlayOptions } from "./core/types.js";
+import { getTheme, setTheme } from "./core/registry.js";
+import type { Cue, CueName, Handle, PlayOptions, Theme } from "./core/types.js";
 
 export function sound(
 	node: Element,
@@ -18,6 +19,8 @@ export function hold(
 } {
 	let current = param;
 	let handle: Handle | null = null;
+	// Preserve caller-managed aria-pressed (e.g. toggle buttons).
+	const ownsAriaPressed = !node.hasAttribute("aria-pressed");
 	const isDisabled = () =>
 		node.matches(":disabled") ||
 		node.closest('[aria-disabled="true"]') !== null;
@@ -30,12 +33,12 @@ export function hold(
 		handle?.release();
 		const { cue, options } = resolve();
 		handle = start(cue, options);
-		node.setAttribute("aria-pressed", "true");
+		if (ownsAriaPressed) node.setAttribute("aria-pressed", "true");
 	};
 	const up = () => {
 		handle?.release();
 		handle = null;
-		node.setAttribute("aria-pressed", "false");
+		if (ownsAriaPressed) node.setAttribute("aria-pressed", "false");
 	};
 	const keydown = (event: KeyboardEvent) => {
 		if (event.repeat || isDisabled()) return;
@@ -66,9 +69,25 @@ export function hold(
 				node.removeEventListener(type, up);
 			node.removeEventListener("keydown", keydown as EventListener);
 			node.removeEventListener("keyup", keyup as EventListener);
-			node.removeAttribute("aria-pressed");
+			if (ownsAriaPressed) node.removeAttribute("aria-pressed");
 		},
 	};
 }
 
-export { play, type SoundParam };
+export function useBind(root?: Element | null): () => void {
+	if (root === null) return () => {};
+	return bind(root);
+}
+
+export function useTheme(theme: string | Theme): () => void {
+	const previous = getTheme();
+	setTheme(theme);
+	const applied = typeof theme === "string" ? theme : theme.name;
+	return () => {
+		if (applied === previous.name) return;
+		if (getTheme().name !== applied) return;
+		setTheme(previous);
+	};
+}
+
+export { play, type SoundParam, type Theme };

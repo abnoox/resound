@@ -42,7 +42,7 @@ const organizationJsonLd = {
   name: "Resound",
   url: "https://resound.ana.sh",
   description,
-  sameAs: ["https://github.com/AnaArsonist/resound", "https://x.com/anahoward"],
+  sameAs: ["https://github.com/1xcoder-1/resound", "https://x.com/anahoward"],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

@@ -123,6 +123,11 @@ export interface PlayOptions {
 	stretch?: number;
 	seed?: number;
 	random?: () => number;
+	respectReducedMotion?: boolean;
+}
+
+export interface PreferenceOptions {
+	persist?: boolean;
 }
 
 export interface Handle {

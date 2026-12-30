@@ -238,6 +238,7 @@
   }
 }
 
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -261,6 +262,154 @@
   from {
     opacity: 0;
     transform: translateY(14px);
+  }
+}
+
+/* Hero layers float on their own transform, so the motion stays on the compositor. */
+@keyframes hero-layer-float {
+  from {
+    transform: translateZ(0px);
+  }
+  to {
+    transform: translateZ(var(--hero-drift, 0px));
+  }
+}
+
+/* Layers fan apart at the top of the page and settle into one flat card as the page scrolls. */
+@keyframes hero-layer-settle {
+  from {
+    transform: translateZ(var(--hero-z, 0px));
+  }
+  to {
+    transform: translateZ(var(--hero-z-in, 0px));
+  }
+}
+
+/* Side cards fade and slide in and out without any blur filter. */
+@keyframes home-hero-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes home-hero-card-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.97);
+  }
+}
+
+@keyframes hero-stage-recede {
+  from {
+    transform: rotateX(var(--hero-tilt, 54deg)) rotateZ(var(--hero-turn, -34deg)) translateZ(0px);
+  }
+  to {
+    transform: rotateX(var(--hero-tilt, 54deg)) rotateZ(var(--hero-turn, -34deg)) translateZ(-110px);
+  }
+}
+
+/* The layers settle as the page scrolls, driven by CSS alone (no scroll listener). */
+/* `scroll(root block)` tracks the page itself: the stage has `overflow-hidden`, so a plain
+   `scroll()` would attach to that box, which never scrolls, and the animation would stay still. */
+@supports (animation-timeline: scroll()) {
+  .hero-stage-scroll {
+    animation: hero-stage-recede linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0px 460px;
+  }
+  .hero-layer-settle {
+    animation: hero-layer-settle linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0px 460px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-card-in,
+  .home-hero-card-out,
+  .hero-layer-float,
+  .hero-layer-settle,
+  .hero-stage-scroll {
+    animation: none !important;
+  }
+}
+
+@keyframes wave-pulse {
+  0%,
+  100% {
+    transform: scaleY(0.55);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes bento-bar {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+/* A cue bar jumps when its sound plays. */
+@keyframes cue-pluck {
+  0% {
+    transform: scaleY(0.5);
+  }
+  55% {
+    transform: scaleY(1.1);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes bento-ring {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+@keyframes sky-drift {
+  from {
+    transform: translate3d(-4%, 1%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(4%, -2%, 0) scale(1.08);
+  }
+}
+
+@keyframes sky-drift-rev {
+  from {
+    transform: translate3d(3%, -1%, 0) scale(1.06);
+  }
+  to {
+    transform: translate3d(-4%, 2%, 0) scale(1);
   }
 }
 

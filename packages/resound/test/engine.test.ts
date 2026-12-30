@@ -1,5 +1,14 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { play, setEnabled, stopAll } from "../src/core/engine";
+import {
+  getVolume,
+  isEnabled,
+  isReducedMotion,
+  play,
+  setEnabled,
+  setReducedMotion,
+  setVolume,
+  stopAll,
+} from "../src/core/engine";
 import { defineCue } from "../src/core/cue";
 import { echo } from "../src/effects/echo";
 import { tone } from "../src/layers/tone";
@@ -32,6 +41,9 @@ beforeEach(() => {
 afterEach(() => {
   stopAll();
   setEnabled(true);
+  setVolume(1);
+  setReducedMotion(false);
+  window.localStorage.clear();
   vi.runAllTimers();
   if (audio) audio.state = "closed";
   audio = null;
@@ -81,6 +93,37 @@ describe("engine fades", () => {
     for (const node of first) expect(ramped(node)).toBe(true);
     for (const node of second) {
       expect((node as unknown as { gain: FakeParam }).gain.events).toHaveLength(0);
+    }
+  });
+
+  it("persists enabled and volume in localStorage when persist is true", () => {
+    setEnabled(false, { persist: true });
+    setVolume(0.35, { persist: true });
+    expect(isEnabled()).toBe(false);
+    expect(getVolume()).toBeCloseTo(0.35);
+    expect(window.localStorage.getItem("resound:enabled")).toBe("false");
+    expect(window.localStorage.getItem("resound:volume")).toBe("0.35");
+
+    setEnabled(true, { persist: false });
+    expect(window.localStorage.getItem("resound:enabled")).toBe("false");
+  });
+
+  it("mutes rapid/hover cues and softens others when respectReducedMotion is active", () => {
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn(() => ({ matches: true } as MediaQueryList));
+    try {
+      setReducedMotion(true);
+      expect(isReducedMotion()).toBe(true);
+
+      const rapid = play("type");
+      expect(rapid.playing).toBe(false);
+      expect(audio).toBeNull();
+
+      const normal = play(wet, { theme: glass });
+      expect(normal.playing).toBe(true);
+      expect(audio).not.toBeNull();
+    } finally {
+      window.matchMedia = originalMatchMedia;
     }
   });
 });

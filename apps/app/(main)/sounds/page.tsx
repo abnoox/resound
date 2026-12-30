@@ -15,10 +15,10 @@ export default function SoundsPage() {
   }));
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10 md:px-6 md:py-14">
-      <header className="max-w-2xl">
-        <h1 className="text-3xl font-medium tracking-tight md:text-4xl">All sounds</h1>
-        <p className="mt-3 text-base text-muted-foreground md:text-lg">
+    <div className="mx-auto w-full max-w-[1440px] px-4 pt-8 pb-20 sm:px-8 lg:px-12">
+      <header className="max-w-3xl border-b pb-8">
+        <h1 className="text-4xl leading-[1.05] font-semibold tracking-tight md:text-5xl">All sounds</h1>
+        <p className="mt-4 text-base leading-relaxed text-foreground/70 text-pretty sm:text-lg">
           {RESOUND_SOUND_COUNT} layered sounds in {categories.length} categories. Press play on any
           card to hear it, or open a sound for its playground, code, install command and options.
         </p>

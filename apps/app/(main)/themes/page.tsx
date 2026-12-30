@@ -10,10 +10,10 @@ export const metadata: Metadata = {
 
 export default function ThemesPage() {
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-10 md:px-6 md:py-14">
-      <header className="max-w-2xl">
-        <h1 className="text-3xl font-medium tracking-tight md:text-4xl">Themes</h1>
-        <p className="mt-3 text-base text-muted-foreground md:text-lg">
+    <div className="mx-auto w-full max-w-[1440px] px-4 pt-8 pb-20 sm:px-8 lg:px-12">
+      <header className="max-w-3xl border-b pb-8">
+        <h1 className="text-4xl leading-[1.05] font-semibold tracking-tight md:text-5xl">Themes</h1>
+        <p className="mt-4 text-base leading-relaxed text-foreground/70 text-pretty sm:text-lg">
           {RESOUND_THEME_COUNT} themes, matched by loudness. Switching a theme changes the material
           and space of every cue, not its volume. Press any cue to hear that theme.
         </p>
@@ -23,11 +23,12 @@ export default function ThemesPage() {
         <ThemeGallery themes={THEMES} />
       </div>
 
-      <section className="mt-12">
-        <h2 className="text-xl font-medium tracking-tight md:text-2xl">Use a theme</h2>
-        <div className="mt-4">
+      <section className="mt-14 scroll-mt-28">
+        <h2 className="text-2xl font-semibold tracking-tight">Use a theme</h2>
+        <div className="mt-5">
           <CodeBlock
             fit
+            title="theme.ts"
             language="ts"
             code={`import { setTheme, play } from "@resound/resound";
 

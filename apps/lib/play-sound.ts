@@ -11,8 +11,9 @@ import {
   type SoundName,
 } from "@resound/resound";
 import { echo, hall, reverb, saturate } from "@resound/resound/effects";
-import { EXTRA_BY_NAME } from "@/lib/sound-data/catalog";
-import { playExtraSound } from "@/lib/sound-data/play-extra";
+import { LUMEN_THEME_BASE } from "@resound/resound/themes";
+import { EXTRA_BY_NAME } from "@resound/sound-data";
+import { playExtraSound } from "@resound/sound-data/play-extra";
 
 interface ThemeColor {
   /** Multiplier on the cue gain. */
@@ -79,7 +80,8 @@ export function themedSound(name: SoundName, theme: string): Cue {
   if (cached) return cached;
 
   const base = sounds[name];
-  const color = THEME_COLOR[theme] ?? THEME_COLOR.glass;
+  const colorTheme = LUMEN_THEME_BASE[theme] ?? theme;
+  const color = THEME_COLOR[colorTheme] ?? THEME_COLOR.glass;
   const cue = defineCue({
     layers: base.layers,
     gain: base.gain * (color?.gain ?? 1),
