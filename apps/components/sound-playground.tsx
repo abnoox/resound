@@ -1,10 +1,11 @@
 "use client";
 
-import { RotateCcw, Volume2 } from "lucide-react";
+import { Download, RotateCcw, Volume2 } from "lucide-react";
 import { useState } from "react";
-import type { Emphasis } from "@resound/resound";
+import type { Emphasis, SoundName } from "@resound/resound";
 import { Button } from "@/components/ui/button";
-import { playSound } from "@/lib/play-sound";
+import { downloadCueWav } from "@/lib/download-wav";
+import { playSound, themedSound } from "@/lib/play-sound";
 import { Slider } from "@/components/ui/slider";
 import { isRecipeSound, RESOUND_THEMES, type SoundInfo } from "@/lib/resound";
 import { cn } from "@/lib/utils";
@@ -19,6 +20,7 @@ export function SoundPlayground({ sound }: { sound: SoundInfo }) {
   const [pan, setPan] = useState(0);
   const [stretch, setStretch] = useState(1);
   const [pulse, setPulse] = useState(0);
+  const [downloading, setDownloading] = useState(false);
 
   function trigger() {
     setPulse((value) => value + 1);
@@ -67,6 +69,29 @@ export function SoundPlayground({ sound }: { sound: SoundInfo }) {
           <Button type="button" onClick={trigger} className="rounded-full">
             Play sound
           </Button>
+          {!recipe && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={downloading}
+              onClick={async () => {
+                setDownloading(true);
+                try {
+                  await downloadCueWav(
+                    themedSound(sound.name as SoundName, theme),
+                    `${sound.name}-${theme}.wav`,
+                    { theme, emphasis, pitch, volume, pan, stretch },
+                  );
+                } finally {
+                  setDownloading(false);
+                }
+              }}
+              className="rounded-full"
+            >
+              <Download className="size-4" />
+              {downloading ? "Rendering..." : "Download .wav"}
+            </Button>
+          )}
           <Button type="button" variant="outline" onClick={reset} className="rounded-full">
             <RotateCcw className="size-4" />
             Reset options
